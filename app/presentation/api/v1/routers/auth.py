@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 
 from app.application.use_cases.auth import LoginUseCase, RefreshTokenUseCase
 from app.presentation.dependencies import get_login_use_case, get_refresh_token_use_case
@@ -8,7 +8,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 class LoginRequest(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
 

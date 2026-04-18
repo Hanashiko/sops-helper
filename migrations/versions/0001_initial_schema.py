@@ -69,7 +69,7 @@ def upgrade() -> None:
         INSERT INTO users (id, email, password_hash, full_name, is_active)
         VALUES (
             gen_random_uuid(),
-            'admin@sops.local',
+            'admin@sops-service.example',
             '$2b$12$f2xtpYF3bFW27UaESHAw5eIy9uMQQ7k/ztyjj.IbOn7lP7y3dZ0XS',
             'System Administrator',
             true
@@ -81,7 +81,7 @@ def upgrade() -> None:
         INSERT INTO user_roles (user_id, role_id)
         SELECT u.id, r.id
         FROM users u, roles r
-        WHERE u.email = 'admin@sops.local' AND r.name = 'admin'
+        WHERE u.email = 'admin@sops-service.example' AND r.name = 'admin'
     """)
 
 
