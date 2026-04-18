@@ -70,7 +70,7 @@ def upgrade() -> None:
         VALUES (
             gen_random_uuid(),
             'admin@sops.local',
-            '$2b$12$b8JRHPHD0NbCnnTzw37ZUeSpO1F6ythLPvn3BBauRk2n2fvlfCK5q',
+            '$2b$12$f2xtpYF3bFW27UaESHAw5eIy9uMQQ7k/ztyjj.IbOn7lP7y3dZ0XS',
             'System Administrator',
             true
         )
