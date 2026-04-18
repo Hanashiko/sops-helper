@@ -25,7 +25,7 @@ class UserRepository:
         model = result.scalar_one_or_none()
         return self._to_entity(model) if model else None
 
-    async def save(self, user: User) -> User:
+    async def add(self, user: User) -> User:
         model = UserModel(
             id=user.id,
             email=user.email,

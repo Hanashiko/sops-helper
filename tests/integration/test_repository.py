@@ -53,7 +53,7 @@ class TestUserRepository:
         assert user is not None
         assert user.id == user_in_db.id
 
-    async def test_save_creates_new_user(self, db_session: AsyncSession) -> None:
+    async def test_add_creates_new_user(self, db_session: AsyncSession) -> None:
         from app.domain.entities.user import User
 
         repo = UserRepository(db_session)
@@ -62,7 +62,7 @@ class TestUserRepository:
             password_hash=hash_password("pass"),
             full_name="New User",
         )
-        saved = await repo.save(new_user)
+        saved = await repo.add(new_user)
         assert saved.id == new_user.id
 
         found = await repo.get_by_id(new_user.id)
@@ -81,7 +81,7 @@ class TestUnitOfWork:
                 password_hash=hash_password("pw"),
                 full_name="UoW User",
             )
-            await uow.users.save(user)
+            await uow.users.add(user)
             await uow.commit()
 
         found = await UserRepository(db_session).get_by_id(user.id)

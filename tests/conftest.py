@@ -13,7 +13,14 @@ from sqlalchemy.ext.asyncio import (
 from testcontainers.postgres import PostgresContainer
 
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://test:test@localhost/test")
-os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-minimum-32-chars-long-x")
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-minimum-32-characters-x")
+
+# Clear settings cache to ensure fresh settings are loaded
+try:
+    from app.config import get_settings
+    get_settings.cache_clear()
+except Exception:
+    pass
 
 from app.infrastructure.persistence.models import Base  # noqa: E402
 
@@ -29,7 +36,6 @@ async def db_engine(
     postgres_container: PostgresContainer,
 ) -> AsyncGenerator[AsyncEngine, None]:
     raw_url = postgres_container.get_connection_url()
-    # Convert sync psycopg2 URL to async asyncpg URL
     async_url = (
         raw_url.replace("postgresql+psycopg2://", "postgresql+asyncpg://")
         .replace("postgresql://", "postgresql+asyncpg://")

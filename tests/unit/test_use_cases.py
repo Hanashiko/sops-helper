@@ -6,8 +6,10 @@ import pytest
 from app.application.use_cases.auth import LoginUseCase, RefreshTokenUseCase, TokenPair
 from app.domain.entities.user import User
 from app.domain.exceptions import InactiveUserError, InvalidCredentialsError
+from app.infrastructure.auth.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.auth.jwt import create_access_token, create_refresh_token
 from app.infrastructure.auth.password import hash_password
+from app.infrastructure.auth.token_service import JwtTokenService
 
 
 def make_user(is_active: bool = True) -> User:
@@ -20,13 +22,19 @@ def make_user(is_active: bool = True) -> User:
     )
 
 
+_hasher = BcryptPasswordHasher()
+_tokens = JwtTokenService()
+
+
 class TestLoginUseCase:
     async def test_returns_token_pair_on_success(self) -> None:
         user = make_user()
         repo = AsyncMock()
         repo.get_by_email.return_value = user
 
-        result = await LoginUseCase(repo).execute("test@example.com", "CorrectPassword1!")
+        result = await LoginUseCase(repo, _hasher, _tokens).execute(
+            "test@example.com", "CorrectPassword1!"
+        )
 
         assert isinstance(result, TokenPair)
         assert result.token_type == "bearer"
@@ -39,14 +47,18 @@ class TestLoginUseCase:
         repo.get_by_email.return_value = user
 
         with pytest.raises(InvalidCredentialsError):
-            await LoginUseCase(repo).execute("test@example.com", "WrongPassword!")
+            await LoginUseCase(repo, _hasher, _tokens).execute(
+                "test@example.com", "WrongPassword!"
+            )
 
     async def test_raises_on_unknown_email(self) -> None:
         repo = AsyncMock()
         repo.get_by_email.return_value = None
 
         with pytest.raises(InvalidCredentialsError):
-            await LoginUseCase(repo).execute("nobody@example.com", "any")
+            await LoginUseCase(repo, _hasher, _tokens).execute(
+                "nobody@example.com", "any"
+            )
 
     async def test_raises_on_inactive_user(self) -> None:
         user = make_user(is_active=False)
@@ -54,7 +66,9 @@ class TestLoginUseCase:
         repo.get_by_email.return_value = user
 
         with pytest.raises(InactiveUserError):
-            await LoginUseCase(repo).execute("test@example.com", "CorrectPassword1!")
+            await LoginUseCase(repo, _hasher, _tokens).execute(
+                "test@example.com", "CorrectPassword1!"
+            )
 
 
 class TestRefreshTokenUseCase:
@@ -64,7 +78,7 @@ class TestRefreshTokenUseCase:
         repo.get_by_id.return_value = user
         refresh_token = create_refresh_token(user.id)
 
-        result = await RefreshTokenUseCase(repo).execute(refresh_token)
+        result = await RefreshTokenUseCase(repo, _tokens).execute(refresh_token)
 
         assert isinstance(result, TokenPair)
         assert result.access_token
@@ -73,7 +87,7 @@ class TestRefreshTokenUseCase:
         repo = AsyncMock()
 
         with pytest.raises(InvalidCredentialsError):
-            await RefreshTokenUseCase(repo).execute("garbage.token.value")
+            await RefreshTokenUseCase(repo, _tokens).execute("garbage.token.value")
 
     async def test_raises_when_using_access_token(self) -> None:
         user = make_user()
@@ -82,7 +96,7 @@ class TestRefreshTokenUseCase:
         access_token = create_access_token(user.id)
 
         with pytest.raises(InvalidCredentialsError):
-            await RefreshTokenUseCase(repo).execute(access_token)
+            await RefreshTokenUseCase(repo, _tokens).execute(access_token)
 
     async def test_raises_when_user_not_found(self) -> None:
         user = make_user()
@@ -91,4 +105,4 @@ class TestRefreshTokenUseCase:
         refresh_token = create_refresh_token(user.id)
 
         with pytest.raises(InvalidCredentialsError):
-            await RefreshTokenUseCase(repo).execute(refresh_token)
+            await RefreshTokenUseCase(repo, _tokens).execute(refresh_token)

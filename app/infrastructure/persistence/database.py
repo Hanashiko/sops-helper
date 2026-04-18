@@ -34,15 +34,3 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
             autoflush=False,
         )
     return _session_factory
-
-
-def override_session_factory(factory: async_sessionmaker[AsyncSession]) -> None:
-    """Used in tests to inject a test session factory."""
-    global _session_factory
-    _session_factory = factory
-
-
-def reset_session_factory() -> None:
-    """Used in tests to restore the original session factory."""
-    global _session_factory
-    _session_factory = None
