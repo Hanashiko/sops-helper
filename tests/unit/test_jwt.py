@@ -1,5 +1,7 @@
-import pytest
 from uuid import uuid4
+
+import jwt
+import pytest
 
 from app.infrastructure.auth.jwt import (
     create_access_token,
@@ -29,5 +31,5 @@ class TestJWT:
         assert access != refresh
 
     def test_tampered_token_raises(self) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(jwt.PyJWTError):
             decode_token("invalid.token.value")

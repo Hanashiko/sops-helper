@@ -1,12 +1,13 @@
-import pytest
-from uuid import uuid4
 from unittest.mock import AsyncMock
+from uuid import uuid4
+
+import pytest
 
 from app.application.use_cases.auth import LoginUseCase, RefreshTokenUseCase, TokenPair
 from app.domain.entities.user import User
-from app.domain.exceptions import InvalidCredentialsError, InactiveUserError
+from app.domain.exceptions import InactiveUserError, InvalidCredentialsError
+from app.infrastructure.auth.jwt import create_access_token, create_refresh_token
 from app.infrastructure.auth.password import hash_password
-from app.infrastructure.auth.jwt import create_refresh_token, create_access_token
 
 
 def make_user(is_active: bool = True) -> User:

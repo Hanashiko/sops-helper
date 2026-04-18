@@ -1,14 +1,13 @@
-import pytest
-import pytest_asyncio
 from uuid import uuid4
 
+import pytest_asyncio
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.persistence.models import UserModel
-from app.infrastructure.persistence.user_repository import UserRepository
-from app.infrastructure.persistence.unit_of_work import UnitOfWork
 from app.infrastructure.auth.password import hash_password
+from app.infrastructure.persistence.models import UserModel
+from app.infrastructure.persistence.unit_of_work import UnitOfWork
+from app.infrastructure.persistence.user_repository import UserRepository
 
 
 @pytest_asyncio.fixture
