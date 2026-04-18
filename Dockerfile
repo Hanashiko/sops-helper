@@ -18,13 +18,13 @@ RUN curl -fsSL \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-cache
+RUN uv sync --frozen --no-dev --no-cache --compile-bytecode
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
 FROM python:3.12-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq5 ca-certificates git curl \
+    libpq5 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy SOPS binary from builder
